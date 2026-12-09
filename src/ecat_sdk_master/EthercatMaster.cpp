@@ -422,16 +422,18 @@ namespace ecat_master
 
   inline void highPrecisionSleep(timespec ts)
   {
-    if (ts.tv_nsec >= SLEEP_EARLY_STOP_NS)
+    // Sleep until shortly before the deadline, then busy wait until the deadline itself.
+    timespec early = ts;
+    if (early.tv_nsec >= SLEEP_EARLY_STOP_NS)
     {
-      ts.tv_nsec -= SLEEP_EARLY_STOP_NS;
+      early.tv_nsec -= SLEEP_EARLY_STOP_NS;
     }
     else
     {
-      ts.tv_nsec += BILLION - SLEEP_EARLY_STOP_NS;
-      ts.tv_sec -= 1;
+      early.tv_nsec += BILLION - SLEEP_EARLY_STOP_NS;
+      early.tv_sec -= 1;
     }
-    clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, nullptr);
+    clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &early, nullptr);
 
     // busy waiting for the remaining time
     timespec now;
