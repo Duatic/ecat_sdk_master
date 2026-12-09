@@ -81,9 +81,15 @@ struct EthercatMasterConfiguration{
 
 
   /**
-   * Scheduler priority of the update thread
+   * SCHED_FIFO priority of the update thread, above the kernel's default interrupt threads (50).
+   * Raise the network interface's interrupt thread above it.
    */
-  int rtPrio{48};
+  int rtPrio{70};
+
+  /**
+   * CPU the update thread is pinned to, -1 to leave it unpinned.
+   */
+  int rtCpu{-1};
   /*!
    * Comparison operator
   */
@@ -93,7 +99,8 @@ struct EthercatMasterConfiguration{
                   o.slaveDiscoverRetries == slaveDiscoverRetries && o.updateRateTooLowWarnThreshold == updateRateTooLowWarnThreshold &&
                   o.rateCompensationCoefficient == rateCompensationCoefficient &&
                   o.doBusDiagnosis == doBusDiagnosis &&
-                  o.logErrorCounters == logErrorCounters;
+                  o.logErrorCounters == logErrorCounters &&
+                  o.rtPrio == rtPrio && o.rtCpu == rtCpu;
   }
 
   bool operator!=(const EthercatMasterConfiguration& o) const{
