@@ -2,6 +2,7 @@
 
 #include <ecat_sdk_master/EthercatMaster.hpp>
 #include <map>
+#include <pthread.h>
 
 namespace ecat_master
 {
@@ -255,8 +256,9 @@ namespace ecat_master
             auto &abort_flag = handle.abort_signal;
 
             auto &master = handle.ecat_master;
-            // We override the default rt prio of 99 as this might starve kernel threads.
-            if (!master->setRealtimePriority(master->getConfiguration().rtPrio))
+            pthread_setname_np(pthread_self(), "ecat_bus");
+            const auto &config = master->getConfiguration();
+            if (!master->setRealtimePriority(config.rtPrio, config.rtCpu))
             {
                 MELO_WARN_STREAM("Failed to set RT priority");
             }

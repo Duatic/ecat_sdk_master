@@ -385,17 +385,15 @@ namespace ecat_master
     // Create an empty cpu set for the scheduler
     cpu_set_t cpuset;
     CPU_ZERO(&cpuset);
-    // Obtain amount of cpus
-    int number_of_cpus = sysconf(_SC_NPROCESSORS_ONLN);
 
-    // In case the user passed a core value > 0
-    if (cpu_core > 0)
+    // In case the user passed a core value >= 0
+    if (cpu_core >= 0)
     {
-      // check if the core is < than the number of available cpus
-      if (cpu_core >= number_of_cpus)
+      // Offline or missing CPUs below this bound are reported by pthread_setaffinity_np.
+      if (cpu_core >= CPU_SETSIZE)
       {
         MELO_ERROR_STREAM("[ecat_sdk_master:EthercatMaster::setRealtimePriority]"
-                          << "Tried to attach thread to core: " << cpu_core << " even though we only have: " << number_of_cpus << " core!");
+                          << "Tried to attach thread to core: " << cpu_core << " beyond CPU_SETSIZE " << CPU_SETSIZE);
         return false;
       }
       // Set the core
@@ -424,16 +422,18 @@ namespace ecat_master
 
   inline void highPrecisionSleep(timespec ts)
   {
-    if (ts.tv_nsec >= SLEEP_EARLY_STOP_NS)
+    // Sleep until shortly before the deadline, then busy wait until the deadline itself.
+    timespec early = ts;
+    if (early.tv_nsec >= SLEEP_EARLY_STOP_NS)
     {
-      ts.tv_nsec -= SLEEP_EARLY_STOP_NS;
+      early.tv_nsec -= SLEEP_EARLY_STOP_NS;
     }
     else
     {
-      ts.tv_nsec += BILLION - SLEEP_EARLY_STOP_NS;
-      ts.tv_sec -= 1;
+      early.tv_nsec += BILLION - SLEEP_EARLY_STOP_NS;
+      early.tv_sec -= 1;
     }
-    clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, nullptr);
+    clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &early, nullptr);
 
     // busy waiting for the remaining time
     timespec now;
