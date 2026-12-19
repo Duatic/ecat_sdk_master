@@ -19,3 +19,7 @@ This list lists all non system or default ROS2 dependencies. For a full list see
 |:--------------:|:----------------------------------------------------:|:------------:|:------------------------------------------------:|
 | soem_interface_rsl |https://github.com/Duatic/soem_interface/ | GPLv3        | EtherCAT functionalities                         |
 | duatic_message_logger | https://github.com/Duatic/duatic_message_logger | BSD 3-Clause | simple logging wrapper around ROS2 or cout |
+
+---
+
+EtherCAT® is a registered trademark and patented technology, licensed by Beckhoff Automation GmbH, Germany.
