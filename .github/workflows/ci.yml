@@ -7,13 +7,20 @@ on:
         type: choice
         options: [all, humble, jazzy, kilted, lyrical, rolling]
         default: all
+      runner:
+        description: 'Runner label(s), e.g. "ubuntu-latest" or "self-hosted"'
+        default: 'ubuntu-latest'
+      scheduled:
+        description: 'Run the nightly work, as a scheduled run does'
+        type: boolean
+        default: false
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [master]
-  schedule:
-    - cron: '30 0 * * *'
-      timezone: "Europe/Zurich"
+  # schedule:
+  #   - cron: '30 0 * * *'
+  #     timezone: "Europe/Zurich"
 
 jobs:
   ci:
@@ -23,7 +30,9 @@ jobs:
     uses: Duatic/ci-workflows/.github/workflows/ci_orchestrator.yml@v2
     with:
       ros_distro: ${{ inputs.ros_distro }}
-      gated: ${{ github.event_name != 'schedule' }}
+      gated: ${{ inputs.scheduled != true }}
+      scheduled: ${{ inputs.scheduled == true }}
+      runner: ${{ inputs.runner || 'ubuntu-latest' }}
       extra_distros: humble
       devtools_ref: v1
     secrets: inherit
